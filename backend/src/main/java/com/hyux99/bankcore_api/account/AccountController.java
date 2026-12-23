@@ -3,6 +3,7 @@ package com.hyux99.bankcore_api.account;
 
 import com.hyux99.bankcore_api.account.dto.AccountRequest;
 import com.hyux99.bankcore_api.account.dto.AccountResponse;
+import com.hyux99.bankcore_api.account.dto.AccountStatusRequest;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -50,5 +51,33 @@ public class AccountController {
             @PathVariable Long customerId) {
 
         return accountService.getAccountsByCustomerId(customerId);
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<AccountResponse> updateAccountStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody AccountStatusRequest request) {
+
+        AccountResponse account = accountService.updateAccountStatus(id, request);
+
+        return ResponseEntity.ok(account);
+    }
+
+    @PatchMapping("/{id}/deactivate")
+    public ResponseEntity<AccountResponse> deactivateAccount(
+            @PathVariable Long id) {
+
+        AccountResponse account = accountService.deactivateAccount(id);
+
+        return ResponseEntity.ok(account);
+    }
+
+    @PatchMapping("/{id}/activate")
+    public ResponseEntity<AccountResponse> activateAccount(
+            @PathVariable Long id) {
+
+        AccountResponse account = accountService.activateAccount(id);
+
+        return ResponseEntity.ok(account);
     }
 }

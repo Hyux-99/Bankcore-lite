@@ -3,9 +3,12 @@ package com.hyux99.bankcore_api.account;
 
 import com.hyux99.bankcore_api.account.dto.AccountRequest;
 import com.hyux99.bankcore_api.account.dto.AccountResponse;
+import com.hyux99.bankcore_api.account.dto.AccountStatusRequest;
 import com.hyux99.bankcore_api.customer.Customer;
 import com.hyux99.bankcore_api.customer.CustomerRepository;
 import com.hyux99.bankcore_api.exception.ResourceNotFoundException;
+import java.util.UUID;
+
 
 import org.springframework.stereotype.Service;
 
@@ -30,9 +33,9 @@ public class AccountService {
         return new AccountResponse(
                 account.getId(),
                 account.getAccountNumber(),
-                account.getAccountType(),
+                account.getAccountType().name(),
                 account.getBalance(),
-                account.getStatus(),
+                account.getStatus().name(),
                 account.getCustomer().getId()
         );
     }
@@ -49,9 +52,11 @@ public class AccountService {
         Account account = new Account();
 
         account.setAccountNumber(accountNumber);
-        account.setAccountType(request.getAccountType());
+        account.setAccountType(
+                AccountType.valueOf(request.getAccountType())
+        );
         account.setBalance(BigDecimal.ZERO);
-        account.setStatus("ACTIVE");
+        account.setStatus(AccountStatus.ACTIVE);
         account.setCustomer(customer);
 
         Account savedAccount = accountRepository.save(account);
@@ -59,15 +64,23 @@ public class AccountService {
         return toResponse(savedAccount);
     }
 
+   
     private String generateAccountNumber() {
+
         String accountNumber;
 
         do {
-            accountNumber = "100" + System.currentTimeMillis();
+            String uniqueId = UUID.randomUUID()
+                    .toString()
+                    .replace("-", "");
+
+            accountNumber = "100" + uniqueId.substring(0, 13);
+
         } while (accountRepository.existsByAccountNumber(accountNumber));
 
         return accountNumber;
     }
+
 
     public List<AccountResponse> getAllAccounts() {
         return accountRepository.findAll()
@@ -85,6 +98,26 @@ public class AccountService {
         return toResponse(account);
     }
 
+    public AccountResponse updateAccountStatus(
+            Long id,
+            AccountStatusRequest request) {
+
+        Account account = accountRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Account not found with id: " + id
+                ));
+
+        AccountStatus newStatus = AccountStatus.valueOf(
+                request.getStatus()
+        );
+
+        account.setStatus(newStatus);
+
+        Account updatedAccount = accountRepository.save(account);
+
+        return toResponse(updatedAccount);
+    }
+
     public List<AccountResponse> getAccountsByCustomerId(Long customerId) {
 
         if (!customerRepository.existsById(customerId)) {
@@ -98,4 +131,33 @@ public class AccountService {
                 .map(this::toResponse)
                 .toList();
     }
+
+        public AccountResponse deactivateAccount(Long id) {
+
+        Account account = accountRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Account not found with id: " + id
+                ));
+
+        account.setStatus(AccountStatus.INACTIVE);
+
+        Account updatedAccount = accountRepository.save(account);
+
+        return toResponse(updatedAccount);
+        }
+
+        public AccountResponse activateAccount(Long id) {
+
+        Account account = accountRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Account not found with id: " + id
+                ));
+
+        account.setStatus(AccountStatus.ACTIVE);
+
+        Account updatedAccount = accountRepository.save(account);
+
+        return toResponse(updatedAccount);
+        }
 }
+

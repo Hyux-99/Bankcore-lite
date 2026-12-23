@@ -17,14 +17,16 @@ public class Account {
     @Column(nullable = false, unique = true, length = 20)
     private String accountNumber;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private String accountType;
+    private AccountType accountType;
 
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal balance;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private String status;
+    private AccountStatus status;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id", nullable = false)
@@ -45,11 +47,11 @@ public class Account {
         this.accountNumber = accountNumber;
     }
 
-    public String getAccountType() {
+        public AccountType getAccountType() {
         return accountType;
     }
 
-    public void setAccountType(String accountType) {
+    public void setAccountType(AccountType accountType) {
         this.accountType = accountType;
     }
 
@@ -61,11 +63,11 @@ public class Account {
         this.balance = balance;
     }
 
-    public String getStatus() {
-        return status;
+    public AccountStatus getStatus() {
+    return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(AccountStatus status) {
         this.status = status;
     }
 
